@@ -138,14 +138,13 @@ function calc(){
   });
   gapHtml+='</table>';
 
-  // 可省估算（保守）
-  const laborSaving=0.35*labor;            // 前台/回访等事务约占人力 35% 可被系统吸收一半
-  const saveLabor=laborSaving*0.5;
-  const noShow=labor>=0? Math.min(0.10,Math.max(0,0.12-ins/1000))*rev : 0; // 爽约保守 5-10% 流水
-  const saveStock=mat*0.08;
-  const saveRepurchase=rev*0.03;
-  const low=saveLabor*0.6+saveStock*0.6+saveRepurchase*0.5;
-  const high=saveLabor*1.1+saveStock*1.2+saveRepurchase*1.2;
+  // 可省估算（保守，单位：万元/月）
+  const saveLabor=labor*0.35*0.5;          // 事务性人力约占 35%，系统吸收一半
+  const saveNoShow=rev*0.03;               // 爽约+漏约约 3% 流水
+  const saveStock=mat*0.08;                // 盘点误差 5–8%，取 8%
+  const saveRepurchase=rev*0.03*0.6;       // 复购提升 3% 流水，按毛利 60% 折算
+  const low=(saveLabor+saveNoShow+saveStock+saveRepurchase)*0.6;
+  const high=(saveLabor+saveNoShow+saveStock+saveRepurchase)*1.25;
 
   // 优先级评分
   const score={
@@ -175,7 +174,7 @@ function calc(){
     <div class="block">
       <h2>三、保守可省区间（估算）</h2>
       <p>每月约 <b>${fmt(low)}–${fmt(high)} 万</b>，一年约 <b>${fmt(low*12)}–${fmt(high*12)} 万</b>。</p>
-      <p class="muted">算法：事务性人力吸收 50%（按人力占比折算）、库存损耗降 8%、复购提升 3% 流水；未计系统采购成本与一次性投入。</p>
+      <p class="muted">算法：事务性人力吸收 50%、爽约与漏约约 3% 流水、盘点误差按耗材 8%、复购提升按 3% 流水（毛利 60% 折算）；区间取 0.6–1.25 倍。未计系统采购与一次性投入。</p>
     </div>
     <div class="block">
       <h2>四、下周就能做的三件事</h2>
